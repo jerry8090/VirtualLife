@@ -32,7 +32,7 @@ namespace VirtualLife.Player
             if (cameraRig == null) { Debug.LogError("[Spawn] No camera rig assigned.", this); return; }
 
             // Adopt an existing player instead of ever creating a duplicate.
-            player = FindFirstObjectByType<PlayerController>();
+            player = FindAnyObjectByType<PlayerController>();
             if (player == null)
             {
                 if (playerPrefab == null) { Debug.LogError("[Spawn] No player prefab assigned.", this); return; }

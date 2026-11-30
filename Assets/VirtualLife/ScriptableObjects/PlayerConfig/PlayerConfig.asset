@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adde21b3fd1c60848a282e4f70ceadbc, type: 3}
   m_Name: PlayerConfig
   m_EditorClassIdentifier: Assembly-CSharp::VirtualLife.Player.PlayerConfig
-  walkSpeed: 3.5
-  sprintSpeed: 6
+  walkSpeed: 4
+  sprintSpeed: 10
   acceleration: 25
   deceleration: 30
   airControl: 0.35
