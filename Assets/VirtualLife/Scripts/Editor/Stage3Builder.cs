@@ -108,7 +108,7 @@ namespace VirtualLife.EditorTools
         /// <summary>Keeps every existing object; only regroups them and re-sizes the invisible boundary to the new world.</summary>
         private static void AdoptExisting(Transform lighting, Transform spawnGroup, Transform existing)
         {
-            foreach (GameObject g in UObj.FindObjectsByType<GameObject>(FindObjectsInactive.Include).Where(o => o.transform.parent == null).ToArray())
+            foreach (GameObject g in UObj.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(o => o.transform.parent == null).ToArray())
             {
                 switch (g.name)
                 {
@@ -118,7 +118,7 @@ namespace VirtualLife.EditorTools
                     case "MobileControlsCanvas": case "PauseCanvas": g.transform.SetParent(existing, true); break;
                 }
             }
-            var spawn = UObj.FindAnyObjectByType<SpawnPoint>();
+            var spawn = UObj.FindFirstObjectByType<SpawnPoint>();
             if (spawn != null)
             {
                 spawn.transform.SetParent(spawnGroup, true);
@@ -611,7 +611,7 @@ namespace VirtualLife.EditorTools
 
         private static void SetupLightingAndAudio()
         {
-            Light sun = UObj.FindObjectsByType<Light>(FindObjectsInactive.Include).FirstOrDefault(l => l.type == LightType.Directional);
+            Light sun = UObj.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
             if (sun != null)
             {
                 sun.transform.rotation = Quaternion.Euler(48f, -38f, 0f);

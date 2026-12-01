@@ -214,10 +214,10 @@ namespace VirtualLife.EditorTools
         private static void SetupCommunityScene(InputActionAsset input, CameraConfig cameraCfg, PlayerController prefab)
         {
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            if (Object.FindAnyObjectByType<PlayerSpawnManager>() != null)
+            if (Object.FindFirstObjectByType<PlayerSpawnManager>() != null)
             { Debug.Log("[Setup2] CommunityOne already has a PlayerSpawnManager; scene left untouched."); return; }
 
-            var spawn = Object.FindAnyObjectByType<SpawnPoint>();
+            var spawn = Object.FindFirstObjectByType<SpawnPoint>();
             if (spawn == null)
             {
                 var g = new GameObject("SpawnPoint_Default");
@@ -245,7 +245,7 @@ namespace VirtualLife.EditorTools
 
             BuildBoundary();
 
-            if (Object.FindAnyObjectByType<EventSystem>() == null) S1.AddEventSystem(input);
+            if (Object.FindFirstObjectByType<EventSystem>() == null) S1.AddEventSystem(input);
 
             MobileControlsUI mobile = BuildMobileControls();
             BuildPauseMenu();

@@ -39,10 +39,14 @@ namespace VirtualLife.Core
             CoreServices.Scenes.TryLoad(catalog.MainMenu);
         }
 
-        private void Initialize()
+        private void Initialize() => CreateCore(catalog, platformOverride);
+
+        /// <summary>Creates the persistent core services exactly once. Shared with DirectSceneTestBootstrap.</summary>
+        internal static void CreateCore(SceneCatalog catalog, PlatformOverride platformOverride)
         {
+            if (CoreServices.IsReady) return; // never create duplicate services
             if (catalog == null)
-                throw new InvalidOperationException("SceneCatalog is not assigned on GameBootstrapper.");
+                throw new InvalidOperationException("SceneCatalog is not assigned.");
             if (!catalog.Validate(out string error))
                 throw new InvalidOperationException(error);
 
