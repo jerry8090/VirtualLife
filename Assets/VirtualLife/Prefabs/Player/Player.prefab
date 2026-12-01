@@ -78,6 +78,7 @@ GameObject:
   - component: {fileID: 1282195095142802213}
   - component: {fileID: 8271353302037724828}
   - component: {fileID: 8654778439818367503}
+  - component: {fileID: 4555755509922165050}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -180,8 +181,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VirtualLife.Player.PlayerAnimationController
   movement: {fileID: 2338221239317618250}
-  animator: {fileID: 0}
+  animator: {fileID: 2391579146444028769}
   speedDampTime: 0.08
+  airAnimDelay: 0.12
 --- !u!114 &8654778439818367503
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -200,6 +202,31 @@ MonoBehaviour:
   animationController: {fileID: 8271353302037724828}
   config: {fileID: 11400000, guid: e207dfecc24aadd4bba7ac0f11d17363, type: 2}
   cameraTarget: {fileID: 8633598691992330523}
+--- !u!114 &4555755509922165050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7842345193735562017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba3771c5451bbc74a80615984a80b263, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VirtualLife.Player.PlayerFootAligner
+  movement: {fileID: 2338221239317618250}
+  animator: {fileID: 2391579146444028769}
+  visualRoot: {fileID: 5797135108807949948}
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  toeSoleOffset: 0.03
+  footSoleOffset: 0.09
+  maxOffset: 0.35
+  raiseSmoothTime: 0.05
+  lowerSmoothTime: 0.25
+  deadZone: 0.004
+  logDiagnostics: 0
 --- !u!1 &8061524303581186138
 GameObject:
   m_ObjectHideFlags: 0
@@ -277,7 +304,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a9a9a76def452ef4d9855a6ef4b90851, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.09058863
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a9a9a76def452ef4d9855a6ef4b90851, type: 3}
       propertyPath: m_LocalPosition.z
@@ -336,6 +363,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a9a9a76def452ef4d9855a6ef4b90851, type: 3}
+--- !u!95 &2391579146444028769 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: a9a9a76def452ef4d9855a6ef4b90851, type: 3}
+  m_PrefabInstance: {fileID: 8095797822907451120}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &8633598691992330523 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a9a9a76def452ef4d9855a6ef4b90851, type: 3}
