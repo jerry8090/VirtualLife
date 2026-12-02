@@ -253,7 +253,7 @@ namespace VirtualLife.EditorTools
             finally { PrefabUtility.UnloadPrefabContents(root); }
 
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            if (UnityEngine.Object.FindFirstObjectByType<DirectSceneTestBootstrap>() != null) sb.AppendLine("SKIP  CommunityOne already has DirectSceneTestBootstrap.");
+            if (UnityEngine.Object.FindAnyObjectByType<DirectSceneTestBootstrap>() != null) sb.AppendLine("SKIP  CommunityOne already has DirectSceneTestBootstrap.");
             else
             {
                 var go = new GameObject("DevDirectPlayBootstrap");

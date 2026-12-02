@@ -28,13 +28,17 @@ namespace VirtualLife.Core
 
         private void OnLoadStarted(string scene)
         {
-            if (scene == catalog.CommunityOne) state.TryTransition(GameState.LoadingWorld);
+            if (!catalog.IsWorldScene(scene)) return;
+            // Launching straight into the saved world skips the menu: step through MainMenu so the
+            // state machine's allowed transitions stay valid.
+            if (state.Current == GameState.Initializing) state.TryTransition(GameState.MainMenu);
+            state.TryTransition(GameState.LoadingWorld);
         }
 
         private void OnLoadCompleted(string scene)
         {
             if (scene == catalog.MainMenu) state.TryTransition(GameState.MainMenu);
-            else if (scene == catalog.CommunityOne) state.TryTransition(GameState.Playing);
+            else if (catalog.IsWorldScene(scene)) state.TryTransition(GameState.Playing);
         }
 
         // Pausing freezes time; leaving Paused (resume OR back to menu) always restores it.

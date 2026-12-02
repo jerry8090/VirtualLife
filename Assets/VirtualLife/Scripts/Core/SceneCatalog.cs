@@ -21,6 +21,11 @@ namespace VirtualLife.Core
         public string CommunityOne => communityOne;
         public string TestEnvironment => testEnvironment;
 
+        /// <summary>True for scenes where the player plays and progress is saved. Future worlds
+        /// (barangay, city, country) are added here.</summary>
+        public bool IsWorldScene(string sceneName) =>
+            !string.IsNullOrEmpty(sceneName) && sceneName == communityOne;
+
         /// <summary>Checks the scenes the normal game flow depends on (TestEnvironment is optional).</summary>
         public bool Validate(out string error)
         {

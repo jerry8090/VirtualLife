@@ -6,7 +6,8 @@ using VirtualLife.Core;
 
 namespace VirtualLife.UI
 {
-    /// <summary>Wires the main menu buttons to scene navigation and the settings panel.</summary>
+    /// <summary>Wires the main menu buttons to scene navigation and the settings panel.
+    /// "Enter World" continues from the saved world when a valid save exists.</summary>
     public sealed class MainMenuController : MonoBehaviour
     {
         [Header("Buttons")]
@@ -59,7 +60,13 @@ namespace VirtualLife.UI
             button.onClick.AddListener(action);
         }
 
-        private void OnEnterWorld() => Load(CoreServices.Catalog.CommunityOne);
+        private void OnEnterWorld()
+        {
+            string scene = CoreServices.Catalog.CommunityOne;
+            if (CoreServices.Saves != null && CoreServices.Saves.TryGetContinueScene(out string saved)) scene = saved;
+            Load(scene);
+        }
+
         private void OnAvatar() => Load(CoreServices.Catalog.AvatarCreation);
 
         private void Load(string sceneName)

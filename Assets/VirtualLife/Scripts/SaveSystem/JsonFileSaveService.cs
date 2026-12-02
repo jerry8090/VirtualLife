@@ -4,9 +4,12 @@ using UnityEngine;
 
 namespace VirtualLife.SaveSystem
 {
-    /// <summary>JSON-file implementation of ISaveService (JsonUtility, persistentDataPath/Saves).</summary>
+    /// <summary>JSON-file implementation of ISaveService (JsonUtility, persistentDataPath/Saves).
+    /// Write order: tmp file -> verify it parses -> copy current to .bak -> replace current. A crash at any
+    /// point leaves either the old file, the .bak, or the new file intact.</summary>
     public sealed class JsonFileSaveService : ISaveService
     {
+        private const string BackupExt = ".bak";
         public string RootPath { get; }
 
         public JsonFileSaveService(string rootDirectory = null)
@@ -14,7 +17,8 @@ namespace VirtualLife.SaveSystem
             RootPath = rootDirectory ?? Path.Combine(Application.persistentDataPath, "Saves");
         }
 
-        public bool Exists(string key) => TryGetPath(key, out string path) && File.Exists(path);
+        public bool Exists(string key) =>
+            TryGetPath(key, out string path) && (File.Exists(path) || File.Exists(path + BackupExt));
 
         public bool Save<T>(string key, T data)
         {
@@ -24,8 +28,14 @@ namespace VirtualLife.SaveSystem
                 Directory.CreateDirectory(RootPath);
                 string tmp = path + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(data, true));
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(tmp, path); // write-then-move avoids half-written save files
+                if ((object)JsonUtility.FromJson<T>(File.ReadAllText(tmp)) == null)
+                    throw new IOException("written file did not read back");
+                if (File.Exists(path))
+                {
+                    File.Copy(path, path + BackupExt, true);
+                    File.Delete(path);
+                }
+                File.Move(tmp, path);
                 return true;
             }
             catch (Exception e)
@@ -35,27 +45,50 @@ namespace VirtualLife.SaveSystem
             }
         }
 
-        public bool TryLoad<T>(string key, out T data)
+        public bool TryLoad<T>(string key, out T data) => TryRead(key, "", out data);
+        public bool TryLoadBackup<T>(string key, out T data) => TryRead(key, BackupExt, out data);
+
+        private bool TryRead<T>(string key, string suffix, out T data)
         {
             data = default;
-            if (!TryGetPath(key, out string path) || !File.Exists(path)) return false;
+            if (!TryGetPath(key, out string path)) return false;
+            path += suffix;
+            if (!File.Exists(path)) return false;
             try
             {
                 data = JsonUtility.FromJson<T>(File.ReadAllText(path));
-                return data != null;
+                return (object)data != null;
             }
             catch (Exception e)
             {
-                Debug.LogError($"[Save] Failed to load '{key}': {e.Message}");
+                Debug.LogError($"[Save] Failed to read '{Path.GetFileName(path)}': {e.Message}");
+                data = default;
                 return false;
             }
         }
 
-        public bool Delete(string key)
+        public bool MoveAside(string key, string tag)
         {
             if (!TryGetPath(key, out string path) || !File.Exists(path)) return false;
-            try { File.Delete(path); return true; }
-            catch (Exception e) { Debug.LogError($"[Save] Failed to delete '{key}': {e.Message}"); return false; }
+            try
+            {
+                File.Move(path, $"{path}.{tag}-{DateTime.UtcNow:yyyyMMddHHmmss}");
+                return true;
+            }
+            catch (Exception e) { Debug.LogError($"[Save] Could not move '{key}' aside: {e.Message}"); return false; }
+        }
+
+        public bool Delete(string key)
+        {
+            if (!TryGetPath(key, out string path)) return false;
+            bool any = false;
+            try
+            {
+                foreach (string p in new[] { path, path + BackupExt, path + ".tmp" })
+                    if (File.Exists(p)) { File.Delete(p); any = true; }
+            }
+            catch (Exception e) { Debug.LogError($"[Save] Failed to delete '{key}': {e.Message}"); }
+            return any;
         }
 
         private bool TryGetPath(string key, out string path)

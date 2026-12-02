@@ -1,18 +1,23 @@
 using System;
 using UnityEngine;
+using VirtualLife.Persistence;
 using VirtualLife.SaveSystem;
 
 namespace VirtualLife.Core
 {
     /// <summary>
     /// Application entry point. Lives only in the Bootstrap scene. Creates the persistent core
-    /// services once, then loads the main menu.
+    /// services once (including the save system), then loads the main menu - or, optionally,
+    /// straight into the saved world.
     /// </summary>
     public sealed class GameBootstrapper : MonoBehaviour
     {
         [SerializeField] private SceneCatalog catalog;
         [Tooltip("Editor-only: simulate a platform to test platform-specific UI.")]
         [SerializeField] private PlatformOverride platformOverride = PlatformOverride.None;
+        [Tooltip("If a valid save exists, skip the main menu and load the saved world on launch.")]
+        [SerializeField] private bool continueLastSaveOnLaunch = false;
+        [SerializeField] private SaveSettings saveSettings = new SaveSettings();
 
         private void Start()
         {
@@ -36,13 +41,16 @@ namespace VirtualLife.Core
                 return;
             }
 
-            CoreServices.Scenes.TryLoad(catalog.MainMenu);
+            string target = catalog.MainMenu;
+            if (continueLastSaveOnLaunch && CoreServices.Saves != null && CoreServices.Saves.TryGetContinueScene(out string saved))
+                target = saved;
+            CoreServices.Scenes.TryLoad(target);
         }
 
-        private void Initialize() => CreateCore(catalog, platformOverride);
+        private void Initialize() => CreateCore(catalog, platformOverride, saveSettings);
 
         /// <summary>Creates the persistent core services exactly once. Shared with DirectSceneTestBootstrap.</summary>
-        internal static void CreateCore(SceneCatalog catalog, PlatformOverride platformOverride)
+        internal static void CreateCore(SceneCatalog catalog, PlatformOverride platformOverride, SaveSettings saveSettings = null)
         {
             if (CoreServices.IsReady) return; // never create duplicate services
             if (catalog == null)
@@ -59,9 +67,15 @@ namespace VirtualLife.Core
                 IPlatformService platform = new PlatformService(platformOverride);
                 ISaveService save = new JsonFileSaveService();
 
-                CoreServices.Register(state, loader, platform, save, catalog);
+                SaveSettings settings = saveSettings ?? new SaveSettings();
+                var saves = new SaveManager(save, catalog, settings);
+                saves.Load();            // never throws; bad files are moved aside, not deleted
+                saves.Bind(loader);      // saves just before any scene change
+                root.AddComponent<SaveLifecycle>().Init(saves, settings);
+
+                CoreServices.Register(state, loader, platform, save, catalog, saves);
                 SceneStateBinder.Bind(loader, state, catalog);
-                Debug.Log($"[Bootstrap] Initialized. Platform: {platform.Kind}, Touchscreen: {platform.HasTouchscreen}");
+                Debug.Log($"[Bootstrap] Initialized. Platform: {platform.Kind}, Touchscreen: {platform.HasTouchscreen}, Save folder: {save.RootPath}");
             }
             catch
             {

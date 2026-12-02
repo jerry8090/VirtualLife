@@ -1,4 +1,5 @@
 using UnityEngine;
+using VirtualLife.Persistence;
 using VirtualLife.SaveSystem;
 
 namespace VirtualLife.Core
@@ -17,11 +18,13 @@ namespace VirtualLife.Core
         public static IPlatformService Platform { get; private set; }
         public static ISaveService Save { get; private set; }
         public static SceneCatalog Catalog { get; private set; }
+        /// <summary>Stage 5 persistence coordinator (null only before bootstrap).</summary>
+        public static SaveManager Saves { get; private set; }
 
         internal static void Register(GameStateManager state, SceneLoader scenes, IPlatformService platform,
-                                      ISaveService save, SceneCatalog catalog)
+                                      ISaveService save, SceneCatalog catalog, SaveManager saves = null)
         {
-            State = state; Scenes = scenes; Platform = platform; Save = save; Catalog = catalog;
+            State = state; Scenes = scenes; Platform = platform; Save = save; Catalog = catalog; Saves = saves;
             IsReady = true;
         }
 
@@ -30,7 +33,7 @@ namespace VirtualLife.Core
         private static void ResetStatics()
         {
             IsReady = false;
-            State = null; Scenes = null; Platform = null; Save = null; Catalog = null;
+            State = null; Scenes = null; Platform = null; Save = null; Catalog = null; Saves = null;
         }
     }
 }
