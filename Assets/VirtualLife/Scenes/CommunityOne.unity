@@ -39207,6 +39207,7 @@ MonoBehaviour:
   handle: {fileID: 1151804549}
   deadZone: 0.12
   handleTravel: 0.8
+  debugLog: 0
 --- !u!1 &1097379087
 GameObject:
   m_ObjectHideFlags: 0
@@ -41603,7 +41604,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.6}
+  m_Color: {r: 0.048303843, g: 0, b: 1, a: 0.83137256}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
